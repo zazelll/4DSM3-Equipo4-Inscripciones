@@ -8,10 +8,10 @@ async function main() {
   try {
     const r = await leerResultados();
     mapa = r.mapa;
-    console.log(`Servicio leído: ${r.total} registros de resultados_practicas.`);
+    console.log(`Servicio listo: ${r.total} registros de resultados_practicas.`);
   } catch (e) {
-    console.log(`⚠ No se pudo leer el servicio (${e.message}).`);
-    console.log("  El programa continúa, pero no se podrá comprobar el adeudo de material.");
+    console.log(` No se pudo leer el servicio (${e.message}).`);
+    console.log("  El programa sigue, pero no se puede comprobar el adeudo de material.");
   }
   await iniciarMenu({ cola: new Cola(), mapa });
 }

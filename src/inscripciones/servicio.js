@@ -1,34 +1,47 @@
-// Lectura del servicio resultados_practicas -> diccionario (Map) por matrícula.
-// Autor: Victoria Barrón Jade Zoé
+// Lee el servicio resultados_practicas y lo guarda en un diccionario (Map).
+//tham
 
 const BASE = "https://servicios-proyecto-ed.vercel.app/api/v1";
 
 async function leerResultados() {
-  const resp = await fetch(`${BASE}/resultados_practicas`);
-  if (!resp.ok) throw new Error(`El servicio respondió con estado ${resp.status}`);
-  const json = await resp.json();
-
-  // Diccionario: matrícula -> registro
-  const mapa = new Map();
-  for (const r of json.datos) {
-    mapa.set(String(r.matricula), r);
+  const respuesta = await fetch(BASE + "/resultados_practicas");
+  if (respuesta.ok === false) {
+    throw new Error("El servicio respondió con estado " + respuesta.status);
   }
-  return { total: json.total, mapa };
+  const json = await respuesta.json();
+
+  const mapa = new Map(); 
+  for (let i = 0; i < json.datos.length; i++) {
+    const registro = json.datos[i];
+    mapa.set(String(registro.matricula), registro); 
+  }
+  return { total: json.total, mapa: mapa };
 }
 
 module.exports = { BASE, leerResultados };
 
-// Si se ejecuta directo (node servicio.js [matricula]) hace la Actividad 1
 if (require.main === module) {
-  (async () => {
+  async function actividad1() {
     try {
-      const { total, mapa } = await leerResultados();
-      console.log("Registros recibidos:", total);
-      const clave = process.argv[2] || mapa.keys().next().value;
+      const resultado = await leerResultados();
+      console.log("Registros recibidos:", resultado.total);
+
+   
+      let clave = process.argv[2];
+      if (clave === undefined) {
+        clave = Array.from(resultado.mapa.keys())[0];
+      }
       console.log("Matrícula buscada:", clave);
-      console.log("Registro:", mapa.get(clave) ?? "No encontrado");
-    } catch (e) {
-      console.error("Error al leer el servicio:", e.message);
+
+      const registro = resultado.mapa.get(clave);
+      if (registro === undefined) {
+        console.log("Registro: No encontrado");
+      } else {
+        console.log("Registro:", registro);
+      }
+    } catch (error) {
+      console.error("Error al leer el servicio:", error.message);
     }
-  })();
+  }
+  actividad1();
 }

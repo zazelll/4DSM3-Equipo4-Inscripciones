@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ventanilla · Inscripciones</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 30px auto; padding: 0 15px; }
+    input { padding: 6px; font-size: 16px; }
+    button { padding: 7px 12px; font-size: 15px; margin: 4px 4px 4px 0; cursor: pointer; }
+    #mensaje { font-weight: bold; min-height: 24px; }
+    .caja { border: 1px solid #999; padding: 10px; margin-top: 15px; }
+  </style>
+</head>
+<body>
+
+  <h2>Ventanilla · Inscripciones</h2>
+  <p id="servicio">Leyendo servicio...</p>
+
+  <label for="matricula">Matrícula del alumno:</label>
+  <input type="text" id="matricula" maxlength="10" placeholder="10 dígitos">
+  <br>
+  <button onclick="tomarTurno()">1) Tomar turno</button>
+  <button onclick="atenderSiguiente()">2) Atender siguiente</button>
+
+  <p id="mensaje"></p>
+
+  <div class="caja">
+    <h2>Cola actual</h2>
+    <p>El primero es el siguiente en ser atendido.</p>
+    <ol id="listaCola"></ol>
+  </div>
+
+  <div class="caja">
+    <h2>Inscripciones abiertas</h2>
+    <ul id="listaInscripciones"></ul>
+  </div>
+
+  <!-- Estas dos líneas evitan errores: los .js están hechos para Node y aquí no existen module ni require -->
+  <script>
+    var module = { exports: {} };
+    var require = { main: null };
+  </script>
+
+  <!-- Se usan los mismos archivos del proyecto, sin modificarlos -->
+  <script src="Cola.js"></script>
+  <script src="reglas.js"></script>
+  <script src="servicio.js"></script>
+
+  <script>
+    // Autor: ESCRIBE AQUÍ TU NOMBRE
+    const cola = new Cola();       // la cola con nodos de Cola.js
+    let mapa = new Map();          // diccionario del servicio
+    const inscripciones = [];
+    let turno = 0;
+
+    // Fecha de hoy AAAA-MM-DD y hora HH:MM
+    function hoy() {
+      return new Date().toISOString().slice(0, 10);
+    }
+    function horaActual() {
+      return new Date().toTimeString().slice(0, 5);
+    }
+
+    // Muestra un mensaje en verde (bien) o rojo (error)
+    function mostrarMensaje(texto, esError) {
+      const p = document.getElementById("mensaje");
+      p.textContent = texto;
+      if (esError) {
+        p.style.color = "red";
+      } else {
+        p.style.color = "green";
+      }
+    }
+
+    // Dibuja la cola en la pantalla
+    function mostrarCola() {
+      const ol = document.getElementById("listaCola");
+      ol.innerHTML = "";
+      const lista = cola.aArreglo();
+      if (lista.length === 0) {
+        ol.innerHTML = "<li>La cola está vacía.</li>";
+      }
+      for (let i = 0; i < lista.length; i++) {
+        const li = document.createElement("li");
+        li.textContent = "Turno " + lista[i].turno + " · " + lista[i].matricula + " · " + lista[i].hora;
+        ol.appendChild(li);
+      }
+    }
+
+    // Dibuja las inscripciones abiertas
+    function mostrarInscripciones() {
+      const ul = document.getElementById("listaInscripciones");
+      ul.innerHTML = "";
+      if (inscripciones.length === 0) {
+        ul.innerHTML = "<li>No hay inscripciones abiertas.</li>";
+      }
+      for (let i = 0; i < inscripciones.length; i++) {
+        const ins = inscripciones[i];
+        const li = document.createElement("li");
+        li.textContent = ins.fecha + " · Turno " + ins.turno + " · " + ins.matricula + " · " + ins.estado;
+        ul.appendChild(li);
+      }
+    }
+
+    // BOTÓN 1: tomar turno (usa las reglas de reglas.js)
+    function tomarTurno() {
+      const caja = document.getElementById("matricula");
+      const matricula = caja.value.trim();
+      const r = validarTurno(cola, mapa, matricula);
+      if (r.ok === false) {
+        mostrarMensaje("✘ " + r.mensaje, true);
+      } else {
+        turno = turno + 1;
+        cola.encolar({ matricula: matricula, turno: turno, hora: horaActual() });
+        mostrarMensaje("✔ Turno " + turno + " asignado a " + matricula + ". Alumnos en espera: " + cola.tamano + ".", false);
+        caja.value = "";
+      }
+      mostrarCola();
+    }
+
+    // BOTÓN 2: atender al primero y abrir su inscripción
+    function atenderSiguiente() {
+      if (cola.estaVacia()) {
+        mostrarMensaje("✘ No hay alumnos en la cola.", true);
+      } else {
+        const alumno = cola.desencolar();
+        inscripciones.push({ matricula: alumno.matricula, turno: alumno.turno, fecha: hoy(), estado: "Abierta" });
+        mostrarMensaje("✔ Atendiendo turno " + alumno.turno + ": " + alumno.matricula + ". Inscripción abierta.", false);
+      }
+      mostrarCola();
+      mostrarInscripciones();
+    }
+
+    // Al abrir la página: leer el servicio (leerResultados está en servicio.js)
+    async function cargarServicio() {
+      const p = document.getElementById("servicio");
+      try {
+        const resultado = await leerResultados();
+        mapa = resultado.mapa;
+        p.textContent = "Servicio listo: " + resultado.total + " registros de resultados_practicas.";
+      } catch (error) {
+        p.textContent = "No se pudo leer el servicio (" + error.message + "). No se puede comprobar el adeudo.";
+      }
+    }
+
+    mostrarCola();
+    mostrarInscripciones();
+    cargarServicio();
+  </script>
+
+</body>
+</html>

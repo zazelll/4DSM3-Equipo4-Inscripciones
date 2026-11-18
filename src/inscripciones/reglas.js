@@ -1,5 +1,5 @@
 // Reglas de negocio de la ventanilla.
-//aza
+// Autor: Montoya García Azael Jesús 
 function validarMatricula(m) {
   let soloNumeros = true;
   for (let i = 0; i < m.length; i++) {

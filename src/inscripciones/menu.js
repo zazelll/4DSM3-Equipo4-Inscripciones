@@ -1,5 +1,5 @@
 // Menú de consola de la ventanilla.
-//jade
+// Autor: Victoria Barrón Jade Zoé  
 
 const readline = require("readline/promises");
 const { validarTurno } = require("./reglas");

@@ -1,5 +1,5 @@
 // Punto de entrada del módulo Inscripciones. Ejecutar: node src/inscripciones/index.js
-//ian
+// Autor: Ávila Cruz Ian Alexander 
 const { Cola } = require("./Cola");
 const { leerResultados } = require("./servicio");
 const { iniciarMenu } = require("./menu");

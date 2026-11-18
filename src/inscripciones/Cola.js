@@ -1,4 +1,5 @@
 // Un nodo es una "cajita": guarda un dato y apunta al nodo que va detrás.
+// Autor: Ávila Cruz Ian Alexander 
 class Nodo {
   constructor(dato) {
     this.dato = dato;

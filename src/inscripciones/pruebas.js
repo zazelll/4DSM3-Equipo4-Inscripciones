@@ -1,5 +1,5 @@
 // Pruebas automáticas (no necesitan internet). Ejecutar: node src/inscripciones/pruebas.js
-//jose
+// Autor: Montoya García Azael Jesús 
 const { Cola } = require("./Cola");
 const { validarMatricula, estaEnCola, tieneAdeudo, validarTurno } = require("./reglas");
 

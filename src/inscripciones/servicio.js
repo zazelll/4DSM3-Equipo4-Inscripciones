@@ -1,5 +1,5 @@
 // Lee el servicio resultados_practicas y lo guarda en un diccionario (Map).
-//tham
+// Autor: Solís Arteaga Thamara 
 
 const BASE = "https://servicios-proyecto-ed.vercel.app/api/v1";
 

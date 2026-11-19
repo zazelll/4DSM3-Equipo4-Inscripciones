@@ -2,76 +2,71 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>Ventanilla · Inscripciones</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 650px; margin: 30px auto; padding: 0 15px; }
-    input, select { padding: 6px; font-size: 16px; }
-    button { padding: 7px 12px; font-size: 15px; margin: 4px 4px 4px 0; cursor: pointer; }
-    #mensaje { font-weight: bold; min-height: 24px; }
-    .caja { border: 1px solid #999; padding: 10px; margin-top: 15px; }
-    .lista { max-height: 220px; overflow: auto; }
-  </style>
+  <title>Ventanilla · Inscripciones (Equipo 4)</title>
 </head>
 <body>
 
-  <h2>Ventanilla · Inscripciones</h2>
-  <p id="estado">Leyendo servicios...</p>
+  <h1>Ventanilla · Inscripciones</h1>
+  <p id="estado">Cargando servicios...</p>
 
-  <div class="caja">
-    <h2>1. Tomar turno</h2>
-    <label for="matricula">Matrícula del alumno:</label>
-    <input type="text" id="matricula" maxlength="10" placeholder="10 dígitos">
-    <br>
-    <label for="listaMatriculas">O elige de la lista:</label>
+  <fieldset>
+    <legend>1. Tomar turno (Cola)</legend>
+    <label for="matricula">Matrícula (10 dígitos):</label>
+    <input type="text" id="matricula" maxlength="10" placeholder="Ej. 2526160001">
+
+    <label for="listaMatriculas">Alumnos (Equipo 5):</label>
     <select id="listaMatriculas" onchange="elegirDeLista()">
-      <option value="">-- Matrículas registradas --</option>
+      <option value="">-- Seleccionar alumno --</option>
     </select>
-    <br>
-    <button onclick="tomarTurno()">Tomar turno</button>
-  </div>
 
-  <div class="caja">
-    <h2>2. Atender siguiente</h2>
+    <button type="button" onclick="tomarTurno()">Tomar turno</button>
+  </fieldset>
+
+  <br>
+
+  <fieldset>
+    <legend>2. Atender siguiente en cola</legend>
     <label for="practica">Práctica:</label>
-    <select id="practica">
-      <option>PR-01</option>
-      <option>PR-02</option>
-      <option>PR-03</option>
-      <option>PR-04</option>
-      <option>PR-05</option>
-    </select>
-    <button onclick="atenderSiguiente()">Atender siguiente</button>
-  </div>
+    <select id="practica"></select>
+    <button type="button" onclick="atenderSiguiente()">Atender siguiente</button>
+  </fieldset>
 
   <p id="mensaje"></p>
 
-  <div class="caja">
-    <h2>Cola actual</h2>
-    <p>El primero es el siguiente en ser atendido.</p>
+  <fieldset>
+    <legend>Cola actual</legend>
     <ol id="listaCola"></ol>
-  </div>
+  </fieldset>
 
-  <div class="caja">
-    <h2>Inscritos guardados</h2>
-    <button onclick="mostrarInscritos()">Actualizar</button>
+  <br>
+
+  <fieldset>
+    <legend>Inscritos guardados (inscritos_practicas)</legend>
+    <label for="filtroInscritos">Filtrar por matrícula:</label>
+    <input type="text" id="filtroInscritos" maxlength="10" placeholder="Opcional">
+    <button type="button" onclick="mostrarInscritos()">Actualizar / Buscar</button>
     <p id="totalInscritos"></p>
-    <ul id="listaInscritos" class="lista"></ul>
-  </div>
+    <ul id="listaInscritos"></ul>
+  </fieldset>
 
-  <div class="caja">
-    <h2>Alumnos registrados (Equipo 5)</h2>
-    <button onclick="mostrarAlumnos()">Actualizar</button>
+  <br>
+
+  <fieldset>
+    <legend>Registros de otro equipo · Alumnos (Equipo 5)</legend>
+    <label for="filtroAlumno">Buscar matrícula o nombre:</label>
+    <input type="text" id="filtroAlumno" oninput="renderizarAlumnos()" placeholder="Ej. 2526160001 o Ana">
+    <button type="button" onclick="mostrarAlumnos()">Recargar API alumnos</button>
     <p id="totalAlumnos"></p>
-    <ul id="listaAlumnos" class="lista"></ul>
-  </div>
+    <ul id="listaAlumnos"></ul>
+  </fieldset>
 
-  <!-- Los .js están hechos para Node: aquí no existen module ni require -->
+  <!-- Shim para que los archivos de lógica en JS funcionen en navegador -->
   <script>
     var module = { exports: {} };
-    var require = { main: null };
+    var require = function () { return {}; };
+    require.main = null;
   </script>
 
-  <!-- Se usan los mismos archivos del proyecto, sin modificarlos -->
   <script src="Cola.js"></script>
   <script src="reglas.js"></script>
   <script src="servicio.js"></script>
@@ -80,11 +75,12 @@
   <script src="inscripcion.js"></script>
 
   <script>
-    // Autor: ESCRIBE AQUÍ TU NOMBRE
-    // Esta página solo muestra: la lógica está en los archivos .js de arriba
+    // Autor: Montoya García Azael Jesús
     const cola = new Cola();
     let mapaAdeudos = new Map();
     let mapaAlumnos = new Map();
+    let listaAlumnosCache = [];
+    let inscritosLocales = [];
     let turno = 0;
 
     function horaActual() {
@@ -94,11 +90,19 @@
     function mostrarMensaje(texto, esError) {
       const p = document.getElementById("mensaje");
       p.textContent = texto;
-      if (esError) {
-        p.style.color = "red";
-      } else {
-        p.style.color = "green";
+      p.style.color = esError ? "crimson" : "green";
+    }
+
+    function unirInscritos(listaServidor) {
+      const mapaFolios = new Map();
+      const base = Array.isArray(listaServidor) ? listaServidor : [];
+      for (let i = 0; i < base.length; i++) {
+        mapaFolios.set(base[i].folio_inscripcion, base[i]);
       }
+      for (let i = 0; i < inscritosLocales.length; i++) {
+        mapaFolios.set(inscritosLocales[i].folio_inscripcion, inscritosLocales[i]);
+      }
+      return Array.from(mapaFolios.values());
     }
 
     function mostrarCola() {
@@ -107,136 +111,219 @@
       const lista = cola.aArreglo();
       if (lista.length === 0) {
         ol.innerHTML = "<li>La cola está vacía.</li>";
+        return;
       }
       for (let i = 0; i < lista.length; i++) {
+        const item = lista[i];
         const li = document.createElement("li");
-        li.textContent = "Turno " + lista[i].turno + " · " + lista[i].nombre + " · " + lista[i].matricula + " · " + lista[i].hora;
+        li.textContent = "Turno " + item.turno + " | " + item.matricula + " | " + item.nombre + " (" + item.grupo + ") - " + item.hora;
         ol.appendChild(li);
+      }
+    }
+
+    function mostrarPracticas(listaInscritos) {
+      const select = document.getElementById("practica");
+      const previa = select.value;
+      select.innerHTML = "";
+      const ids = Object.keys(PRACTICAS);
+
+      for (let i = 0; i < ids.length; i++) {
+        const id = ids[i];
+        const pr = PRACTICAS[id];
+        let texto = id + " - " + pr.laboratorio + " (" + pr.fecha + ")";
+        let llena = false;
+
+        if (Array.isArray(listaInscritos)) {
+          let ocupados = 0;
+          for (let j = 0; j < listaInscritos.length; j++) {
+            if (listaInscritos[j].practica_id === id) {
+              ocupados++;
+            }
+          }
+          texto += " [" + ocupados + "/" + CUPO_PRACTICA + "]";
+          if (ocupados >= CUPO_PRACTICA) {
+            llena = true;
+            texto += " (LLENA)";
+          }
+        }
+
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = texto;
+        opt.disabled = llena;
+        select.appendChild(opt);
+      }
+
+      if (previa) {
+        select.value = previa;
+      }
+    }
+
+    function renderizarAlumnos() {
+      const ul = document.getElementById("listaAlumnos");
+      const totalEl = document.getElementById("totalAlumnos");
+      const select = document.getElementById("listaMatriculas");
+      const filtro = document.getElementById("filtroAlumno").value.trim().toLowerCase();
+
+      ul.innerHTML = "";
+      select.innerHTML = '<option value="">-- Seleccionar alumno --</option>';
+
+      for (let i = 0; i < listaAlumnosCache.length; i++) {
+        const al = listaAlumnosCache[i];
+        const opt = document.createElement("option");
+        opt.value = al.matricula;
+        opt.textContent = al.matricula + " - " + al.nombre;
+        select.appendChild(opt);
+
+        const coincide = !filtro ||
+          String(al.matricula).toLowerCase().includes(filtro) ||
+          String(al.nombre).toLowerCase().includes(filtro);
+
+        if (coincide) {
+          const li = document.createElement("li");
+          li.textContent = al.matricula + " | " + al.nombre + " | Carrera: " + al.carrera + " | Grupo: " + al.grupo;
+          ul.appendChild(li);
+        }
+      }
+
+      totalEl.textContent = "Total en servicio alumnos: " + listaAlumnosCache.length + " (mostrando " + ul.children.length + ")";
+    }
+
+    async function mostrarAlumnos() {
+      try {
+        const r = await leerAlumnos();
+        mapaAlumnos = r.mapa;
+        listaAlumnosCache = Array.from(r.mapa.values());
+        renderizarAlumnos();
+      } catch (error) {
+        document.getElementById("totalAlumnos").textContent = "Error al leer alumnos: " + error.message;
       }
     }
 
     async function mostrarInscritos() {
       const ul = document.getElementById("listaInscritos");
-      const total = document.getElementById("totalInscritos");
+      const totalEl = document.getElementById("totalInscritos");
+      const filtroMat = document.getElementById("filtroInscritos").value.trim();
       ul.innerHTML = "";
+
       try {
-        const r = await leerInscritos();
-        total.textContent = "Inscripciones guardadas: " + r.total;
-        for (let i = 0; i < r.lista.length; i++) {
-          const x = r.lista[i];
+        const r = await leerInscritos(filtroMat);
+        let listaMostrar = unirInscritos(r.lista);
+        if (filtroMat) {
+          listaMostrar = listaMostrar.filter(function (x) {
+            return String(x.matricula).trim() === filtroMat;
+          });
+        } else {
+          mostrarPracticas(listaMostrar);
+        }
+
+        totalEl.textContent = "Total registros: " + listaMostrar.length;
+        for (let i = 0; i < listaMostrar.length; i++) {
+          const x = listaMostrar[i];
           const li = document.createElement("li");
-          li.textContent = x.folio_inscripcion + " · " + x.nombre + " · " + x.laboratorio + " · " + x.fecha;
+          li.textContent = x.folio_inscripcion + " | " + x.matricula + " - " + x.nombre + " | " + x.practica_id + " (" + x.laboratorio + ") | " + x.fecha;
           ul.appendChild(li);
         }
       } catch (error) {
-        total.textContent = "No se pudo leer el servicio (" + error.message + ").";
+        totalEl.textContent = "Error al leer inscritos: " + error.message;
       }
     }
 
-    async function mostrarAlumnos() {
-      const ul = document.getElementById("listaAlumnos");
-      const total = document.getElementById("totalAlumnos");
-      ul.innerHTML = "";
-      try {
-        const r = await leerAlumnos();
-        mapaAlumnos = r.mapa;
-        total.textContent = "Alumnos registrados: " + r.total;
-        const lista = Array.from(r.mapa.values());
-        const desplegable = document.getElementById("listaMatriculas");
-        desplegable.innerHTML = '<option value="">-- Matrículas registradas --</option>';
-        for (let i = 0; i < lista.length; i++) {
-          const li = document.createElement("li");
-          li.textContent = lista[i].matricula + " · " + lista[i].nombre + " · " + lista[i].grupo;
-          ul.appendChild(li);
-
-          const opcion = document.createElement("option");
-          opcion.value = lista[i].matricula;
-          opcion.textContent = lista[i].matricula + " · " + lista[i].nombre;
-          desplegable.appendChild(opcion);
-        }
-      } catch (error) {
-        total.textContent = "No se pudo leer el servicio (" + error.message + ").";
-      }
-    }
-
-    // Al elegir una matrícula de la lista, se escribe sola en el campo de texto
     function elegirDeLista() {
-      const elegida = document.getElementById("listaMatriculas").value;
-      document.getElementById("matricula").value = elegida;
+      document.getElementById("matricula").value = document.getElementById("listaMatriculas").value;
     }
 
-    // BOTÓN: tomar turno (mismas reglas que la terminal)
     async function tomarTurno() {
-      const caja = document.getElementById("matricula");
-      const matricula = caja.value.trim();
-      const r = validarTurno(cola, mapaAdeudos, matricula);
-      if (r.ok === false) {
-        mostrarMensaje("✘ " + r.mensaje, true);
+      const input = document.getElementById("matricula");
+      const matricula = input.value.trim();
+
+      const validacion = validarTurno(cola, mapaAdeudos, matricula);
+      if (!validacion.ok) {
+        mostrarMensaje("Error: " + validacion.mensaje, true);
         return;
       }
+
       try {
         const alumno = await obtenerAlumno(mapaAlumnos, matricula);
-        if (alumno === null) {
-          mostrarMensaje("✘ La matrícula no está registrada en el catálogo de alumnos.", true);
+        if (!alumno) {
+          mostrarMensaje("Error: La matrícula " + matricula + " no existe en el servicio de alumnos.", true);
           return;
         }
-        turno = turno + 1;
-        cola.encolar({ matricula: matricula, nombre: alumno.nombre, grupo: alumno.grupo, turno: turno, hora: horaActual() });
-        mostrarMensaje("✔ Turno " + turno + " asignado a " + alumno.nombre + " (" + matricula + "). Alumnos en espera: " + cola.tamano + ".", false);
-        caja.value = "";
+
+        turno++;
+        cola.encolar({
+          matricula: String(alumno.matricula),
+          nombre: alumno.nombre,
+          grupo: alumno.grupo,
+          turno: turno,
+          hora: horaActual()
+        });
+
+        input.value = "";
         document.getElementById("listaMatriculas").value = "";
         mostrarCola();
+        mostrarMensaje("Turno " + turno + " asignado a " + alumno.nombre + ".", false);
       } catch (error) {
-        mostrarMensaje("✘ No se pudo consultar el catálogo de alumnos (" + error.message + ").", true);
+        mostrarMensaje("Error al consultar alumno: " + error.message, true);
       }
     }
 
-    // BOTÓN: atender al primero, revisar la práctica y guardar la inscripción
     async function atenderSiguiente() {
       if (cola.estaVacia()) {
-        mostrarMensaje("✘ No hay alumnos en la cola.", true);
+        mostrarMensaje("Error: No hay alumnos en la cola.", true);
         return;
       }
-      const alumno = cola.verPrimero();
+
+      const primero = cola.verPrimero();
       const practicaId = document.getElementById("practica").value;
+
+      if (!existePractica(practicaId)) {
+        mostrarMensaje("Error: Práctica no válida.", true);
+        return;
+      }
+
       try {
         const actuales = await leerInscritos();
-        const v = validarPractica(actuales.lista, alumno.matricula, practicaId);
-        if (v.ok === false) {
-          mostrarMensaje("✘ " + v.mensaje + " El alumno sigue en la cola.", true);
+        const combinados = unirInscritos(actuales.lista);
+        const v = validarPractica(combinados, primero.matricula, practicaId);
+        if (!v.ok) {
+          mostrarMensaje("Error: " + v.mensaje + " El alumno sigue en la cola.", true);
           return;
         }
-        const inscripcion = armarInscripcion(alumno, practicaId);
+
+        const inscripcion = armarInscripcion(primero, practicaId);
         const resp = await publicarInscripcion(inscripcion);
-        cola.desencolar(); // solo sale de la cola si se guardó bien
-        mostrarMensaje("✔ Turno " + alumno.turno + " atendido. Inscripción guardada: " + inscripcion.folio_inscripcion + " (en el servidor: " + resp.total + ").", false);
+        inscritosLocales.push(inscripcion);
+        cola.desencolar();
+
         mostrarCola();
-        mostrarInscritos();
+        await mostrarInscritos();
+        mostrarMensaje("Inscrito " + inscripcion.folio_inscripcion + " guardado (total servidor: " + resp.total + ").", false);
       } catch (error) {
-        mostrarMensaje("✘ No se pudo guardar la inscripción (" + error.message + "). El alumno sigue en la cola.", true);
+        mostrarMensaje("Error al publicar inscripción: " + error.message, true);
       }
     }
 
-    // Al abrir la página: leer los servicios
-    async function cargarServicios() {
-      const p = document.getElementById("estado");
-      let texto = "";
+    async function iniciar() {
+      mostrarCola();
+      mostrarPracticas(null);
+      const estado = document.getElementById("estado");
+      let resumen = "";
+
       try {
-        const resultado = await leerResultados();
-        mapaAdeudos = resultado.mapa;
-        texto = "Adeudos: " + resultado.total + " registros. ";
-      } catch (error) {
-        texto = "No se pudo leer resultados_practicas (no se revisan adeudos). ";
+        const res = await leerResultados();
+        mapaAdeudos = res.mapa;
+        resumen += "resultados_practicas: " + res.total + " | ";
+      } catch (e) {
+        resumen += "resultados_practicas: sin conexión | ";
       }
-      p.textContent = texto;
+
       await mostrarAlumnos();
       await mostrarInscritos();
-      p.textContent = texto + "Alumnos: " + mapaAlumnos.size + ".";
+      estado.textContent = resumen + "alumnos: " + listaAlumnosCache.length;
     }
 
-    mostrarCola();
-    cargarServicios();
+    iniciar();
   </script>
-
 </body>
 </html>

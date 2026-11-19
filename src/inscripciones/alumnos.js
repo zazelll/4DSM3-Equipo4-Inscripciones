@@ -1,9 +1,10 @@
 // Consume el servicio alumnos (lo publica el Equipo 5).
-// Autor: ESCRIBE AQUÍ TU NOMBRE
+//Solís Arteaga Thamara
+//Victoria Barrón Jade Zoé
 
 const URL_ALUMNOS = "https://servicios-proyecto-ed.vercel.app/api/v1/alumnos";
 
-// Trae todos los alumnos y los guarda en un diccionario: matrícula -> alumno
+
 async function leerAlumnos() {
   const respuesta = await fetch(URL_ALUMNOS);
   if (respuesta.ok === false) {
@@ -18,7 +19,6 @@ async function leerAlumnos() {
   return { total: json.total, mapa: mapa };
 }
 
-// Pide UN alumno al servidor. Devuelve null si no está registrado (error 404)
 async function buscarAlumno(matricula) {
   const respuesta = await fetch(URL_ALUMNOS + "/" + matricula);
   if (respuesta.status === 404) {
@@ -30,8 +30,6 @@ async function buscarAlumno(matricula) {
   return await respuesta.json();
 }
 
-// Busca primero en el diccionario; si no está, lo pide al servidor
-// (por si el Equipo 5 lo registró hace poco). Devuelve null si no existe.
 async function obtenerAlumno(mapa, matricula) {
   let alumno = mapa.get(matricula);
   if (alumno === undefined) {
@@ -45,7 +43,7 @@ async function obtenerAlumno(mapa, matricula) {
 
 module.exports = { URL_ALUMNOS, leerAlumnos, buscarAlumno, obtenerAlumno };
 
-// Si ejecutas este archivo directo: node src/inscripciones/alumnos.js [matricula]
+
 if (require.main === module) {
   async function demo() {
     try {

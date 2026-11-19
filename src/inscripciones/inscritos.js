@@ -1,5 +1,6 @@
 // Consume y publica el servicio inscritos_practicas (la clave es el folio).
-// Autor: Montoya García Azael Jesús
+//Montoya García Azael Jesús
+
 
 const URL_INSCRITOS = "https://servicios-proyecto-ed.vercel.app/api/v1/inscritos_practicas";
 

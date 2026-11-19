@@ -1,7 +1,7 @@
 // Reglas de negocio de la ventanilla.
-// Autor: Victoria Barrón Jade Zoé
+//Victoria Barrón Jade Zoé
 
-const CUPO_PRACTICA = 25; // RN-C04
+const CUPO_PRACTICA = 25; 
 
 function validarMatricula(m) {
   const limpio = String(m || "").trim();

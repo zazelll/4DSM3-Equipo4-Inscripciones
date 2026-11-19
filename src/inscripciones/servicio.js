@@ -1,5 +1,5 @@
 // Consume el servicio resultados_practicas para verificar adeudos de material (RN-C06).
-// Autor: Solís Arteaga Thamara
+//Solís Arteaga Thamara
 
 const BASE = "https://servicios-proyecto-ed.vercel.app/api/v1";
 
@@ -17,7 +17,7 @@ async function leerResultados() {
     const clave = String(registro.matricula);
     const anterior = mapa.get(clave);
 
-    // Si ya tenía adeudo "S", lo conservamos
+    
     if (anterior && anterior.adeudo_material === "S" && registro.adeudo_material !== "S") {
       mapa.set(clave, {
         ...anterior,

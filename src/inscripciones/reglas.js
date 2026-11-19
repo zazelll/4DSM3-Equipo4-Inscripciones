@@ -1,5 +1,9 @@
 // Reglas de negocio de la ventanilla.
-// Autor: Montoya García Azael Jesús 
+// Autor: ESCRIBE AQUÍ TU NOMBRE
+
+const CUPO_PRACTICA = 25; // RN-C04
+
+// RN-C01: la matrícula tiene exactamente 10 dígitos
 function validarMatricula(m) {
   let soloNumeros = true;
   for (let i = 0; i < m.length; i++) {
@@ -13,7 +17,7 @@ function validarMatricula(m) {
   return { ok: true, mensaje: "" };
 }
 
-
+// ¿Ya está formado ese alumno? (true = sí, false = no)
 function estaEnCola(cola, m) {
   const lista = cola.aArreglo();
   for (let i = 0; i < lista.length; i++) {
@@ -23,10 +27,12 @@ function estaEnCola(cola, m) {
   }
   return false;
 }
+
+// RN-C06: alumno con adeudo de material no puede inscribirse (true = tiene adeudo)
 function tieneAdeudo(mapa, m) {
   const registro = mapa.get(m);
   if (registro === undefined) {
-    return false; 
+    return false; // no aparece en el servicio, no tiene adeudo registrado
   }
   if (registro.adeudo_material === "S") {
     return true;
@@ -34,6 +40,7 @@ function tieneAdeudo(mapa, m) {
   return false;
 }
 
+// Junta las reglas antes de dejar tomar turno
 function validarTurno(cola, mapa, matricula) {
   const v = validarMatricula(matricula);
   if (v.ok === false) {
@@ -49,4 +56,21 @@ function validarTurno(cola, mapa, matricula) {
   return { ok: true, mensaje: "" };
 }
 
-module.exports = { validarMatricula, estaEnCola, tieneAdeudo, validarTurno };
+// RN-C05 y RN-C04: al inscribir a una práctica, con la lista que hay en el servidor
+function validarPractica(inscritos, matricula, practicaId) {
+  let cuantos = 0;
+  for (let i = 0; i < inscritos.length; i++) {
+    if (inscritos[i].practica_id === practicaId) {
+      cuantos = cuantos + 1;
+      if (inscritos[i].matricula === matricula) {
+        return { ok: false, mensaje: "El alumno ya está inscrito a la práctica " + practicaId + " (RN-C05)." };
+      }
+    }
+  }
+  if (cuantos >= CUPO_PRACTICA) {
+    return { ok: false, mensaje: "La práctica " + practicaId + " no tiene cupo: " + cuantos + " de " + CUPO_PRACTICA + " (RN-C04)." };
+  }
+  return { ok: true, mensaje: "" };
+}
+
+module.exports = { CUPO_PRACTICA, validarMatricula, estaEnCola, tieneAdeudo, validarTurno, validarPractica };

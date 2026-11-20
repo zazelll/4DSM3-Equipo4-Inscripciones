@@ -1,0 +1,93 @@
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f2f4f7;
+  color: #222222;
+  margin: 0;
+  padding: 20px;
+}
+
+h1 {
+  background-color: #003366;
+  color: #ffffff;
+  padding: 15px 20px;
+  margin: 0 0 10px 0;
+  border-bottom: 5px solid #007A33;
+  font-size: 22px;
+}
+
+#estado {
+  background-color: #e6ecf2;
+  color: #003366;
+  padding: 8px 15px;
+  margin: 0 0 20px 0;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+#mensaje {
+  font-weight: bold;
+  padding: 10px;
+  margin: 10px 0;
+  background-color: #ffffff;
+  border-left: 4px solid #003366;
+}
+
+fieldset {
+  background-color: #ffffff;
+  border: 1px solid #cccccc;
+  padding: 15px 20px;
+  margin-bottom: 15px;
+}
+
+legend {
+  background-color: #003366;
+  color: #ffffff;
+  padding: 5px 10px;
+  font-weight: bold;
+  font-size: 15px;
+}
+
+label {
+  font-weight: bold;
+  color: #003366;
+  margin-right: 5px;
+}
+
+input, select {
+  padding: 6px 8px;
+  border: 1px solid #999999;
+  background-color: #ffffff;
+  margin-right: 10px;
+  font-size: 14px;
+}
+
+button {
+  background-color: #007A33;
+  color: #ffffff;
+  border: none;
+  padding: 7px 14px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #005c26;
+}
+
+ol, ul {
+  padding-left: 20px;
+  margin-top: 10px;
+}
+
+li {
+  padding: 6px 0;
+  border-bottom: 1px solid #eeeeee;
+  font-size: 14px;
+}
+
+#totalInscritos, #totalAlumnos {
+  font-weight: bold;
+  color: #003366;
+  font-size: 14px;
+}

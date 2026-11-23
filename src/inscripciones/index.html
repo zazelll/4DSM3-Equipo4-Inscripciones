@@ -43,7 +43,7 @@
   <br>
 
   <fieldset>
-    <legend>Inscritos guardados (inscritos_practicas)</legend>
+    <legend>Inscritos guardados y solicitudes pendientes</legend>
     <label for="filtroInscritos">Filtrar por matrícula:</label>
     <input type="text" id="filtroInscritos" maxlength="10" placeholder="Opcional">
     <button type="button" onclick="mostrarInscritos()">Actualizar / Buscar</button>
@@ -69,6 +69,8 @@
     require.main = null;
   </script>
 
+  <script src="ListaLigada.js"></script>
+  <script src="solicitudes.js"></script>
   <script src="Cola.js"></script>
   <script src="reglas.js"></script>
   <script src="servicio.js"></script>
@@ -210,7 +212,8 @@
 
       try {
         const r = await leerInscritos(filtroMat);
-        let listaMostrar = unirInscritos(r.lista);
+        const solicitudes = await leerSolicitudes("inscripciones");
+        let listaMostrar = unirInscritos(unirInscritosYPendientes(r.lista, solicitudes));
         if (filtroMat) {
           listaMostrar = listaMostrar.filter(function (x) {
             return String(x.matricula).trim() === filtroMat;
@@ -223,7 +226,7 @@
         for (let i = 0; i < listaMostrar.length; i++) {
           const x = listaMostrar[i];
           const li = document.createElement("li");
-          li.textContent = x.folio_inscripcion + " | " + x.matricula + " - " + x.nombre + " | " + x.practica_id + " (" + x.laboratorio + ") | " + x.fecha;
+          li.textContent = x.folio_inscripcion + " | " + x.matricula + " - " + x.nombre + " | " + x.practica_id + " (" + x.laboratorio + ") | " + x.fecha + (x.estado_solicitud ? " [solicitud " + x.estado_solicitud + "]" : "");
           ul.appendChild(li);
         }
       } catch (error) {
@@ -285,22 +288,43 @@
       }
 
       try {
+        let adeudos = mapaAdeudos;
+        try {
+          const nuevos = await leerResultados();
+          adeudos = nuevos.mapa;
+          mapaAdeudos = nuevos.mapa;
+        } catch (e) {
+          // si no se puede leer, se usa la lista que ya teníamos
+        }
+
         const actuales = await leerInscritos();
-        const combinados = unirInscritos(actuales.lista);
-        const v = validarPractica(combinados, primero.matricula, practicaId);
-        if (!v.ok) {
-          mostrarMensaje("Error: " + v.mensaje + " El alumno sigue en la cola.", true);
+        const solicitudes = await leerSolicitudes("inscripciones");
+        const combinados = unirInscritos(unirInscritosYPendientes(actuales.lista, solicitudes));
+
+        const evalTaller = evaluarInscripcionEnTaller({
+          practicasIds: Object.keys(PRACTICAS),
+          cupoMaximo: CUPO_PRACTICA,
+          registrosCombinados: combinados,
+          mapaAdeudos: adeudos,
+          tieneAdeudoFn: tieneAdeudo,
+          matricula: primero.matricula,
+          practicaId: practicaId
+        });
+
+        if (!evalTaller.ok) {
+          mostrarMensaje("Error: " + evalTaller.mensaje + " El alumno sigue en la cola.", true);
           return;
         }
 
         const inscripcion = armarInscripcion(primero, practicaId);
-        const resp = await publicarInscripcion(inscripcion);
+        const resp = await servicio.crear("inscritos_practicas", inscripcion.folio_inscripcion, inscripcion);
+        evalTaller.listaTaller.agregar(inscripcion);
         inscritosLocales.push(inscripcion);
         cola.desencolar();
 
         mostrarCola();
         await mostrarInscritos();
-        mostrarMensaje("Inscrito " + inscripcion.folio_inscripcion + " guardado (total servidor: " + resp.total + ").", false);
+        mostrarMensaje("Solicitud " + resp.folio + " dejada (" + resp.estado + "): " + inscripcion.folio_inscripcion + ". La bitácora la aplicará.", false);
       } catch (error) {
         mostrarMensaje("Error al publicar inscripción: " + error.message, true);
       }

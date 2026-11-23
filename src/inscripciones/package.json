@@ -1,0 +1,16 @@
+{
+  "name": "equipo4-inscripciones",
+  "version": "1.0.0",
+  "description": "Proyecto C Control escolar - Módulo Inscripciones (Equipo 4, 4DSM3)",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node pruebas.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

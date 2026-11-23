@@ -1,5 +1,5 @@
 // Reglas de negocio de la ventanilla.
-//Victoria Barrón Jade Zoé
+//Autor: Victoria Barrón Jade Zoé
 
 const CUPO_PRACTICA = 25; 
 

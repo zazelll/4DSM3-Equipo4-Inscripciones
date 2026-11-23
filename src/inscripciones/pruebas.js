@@ -1,5 +1,5 @@
 // Pruebas automáticas (no necesitan internet). Ejecutar: node src/inscripciones/pruebas.js
-// Autor: ESCRIBE AQUÍ TU NOMBRE
+// Autor:Victoria Barrón Jade Zoé
 const { Cola } = require("./Cola");
 const { validarMatricula, estaEnCola, tieneAdeudo, validarTurno, validarPractica } = require("./reglas");
 const { existePractica, armarInscripcion } = require("./inscripcion");

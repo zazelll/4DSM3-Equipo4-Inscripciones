@@ -1,4 +1,6 @@
 // Autor: Montoya Garcia Azael Jesus
+// Autor: Ávila Cruz Ian Alexander
+// autores: Solís Arteaga Thamara
 
 class NodoLista {
   constructor(valor, siguiente = null) {

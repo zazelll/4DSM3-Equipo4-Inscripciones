@@ -1,5 +1,6 @@
 // Menú de consola de la ventanilla.
-// Autor: Montoya Garcia Azael Jesus
+// Autor: Solís Arteaga Thamara
+
 
 const readline = require("readline/promises");
 const { validarTurno, tieneAdeudo, CUPO_PRACTICA } = require("./reglas");
@@ -20,21 +21,21 @@ function horaActual() {
 async function tomarTurno(rl, cola, mapa, alumnos) {
   const matricula = (await rl.question("Matrícula del alumno: ")).trim();
 
-  // 1) Reglas: 10 dígitos, no repetida en la cola, sin adeudo
+  
   const r = validarTurno(cola, mapa, matricula);
   if (r.ok === false) {
     console.log("✘ " + r.mensaje);
     return;
   }
 
-  // 2) El alumno debe estar registrado (catálogo del Equipo 5)
+
   try {
     const alumno = await obtenerAlumno(alumnos, matricula);
     if (alumno === null) {
       console.log("✘ La matrícula no está registrada en el catálogo de alumnos.");
       return;
     }
-    // 3) Todo bien: se forma en la cola
+
     turno = turno + 1;
     cola.encolar({ matricula: matricula, nombre: alumno.nombre, grupo: alumno.grupo, turno: turno, hora: horaActual() });
     console.log("✔ Turno " + turno + " asignado a " + alumno.nombre + " (" + matricula + "). Alumnos en espera: " + cola.tamano + ".");
@@ -50,7 +51,7 @@ async function atenderSiguiente(rl, cola, mapa) {
     return;
   }
 
-  const alumno = cola.verPrimero(); // se ve quién sigue, todavía no sale
+  const alumno = cola.verPrimero(); 
   console.log("Atendiendo a: " + alumno.nombre + " (" + alumno.matricula + ")");
   const practicaId = (await rl.question("Práctica (PR-01 a PR-05): ")).trim().toUpperCase();
 
@@ -65,7 +66,7 @@ async function atenderSiguiente(rl, cola, mapa) {
       const nuevos = await leerResultados();
       adeudos = nuevos.mapa;
     } catch (error) {
-      // si no se puede leer, se usa el mapa que ya teníamos
+
     }
 
     const actuales = await leerInscritos();
@@ -113,7 +114,6 @@ function verCola(cola) {
   }
 }
 
-// OPCIÓN 4: ver las inscripciones guardadas en el servidor
 async function verInscritos(rl) {
   const matricula = (await rl.question("Matrícula (Enter para ver todos): ")).trim();
   try {
@@ -128,7 +128,6 @@ async function verInscritos(rl) {
   }
 }
 
-// El menú: repite hasta que se elija 0
 async function iniciarMenu(datos) {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   let opcion = "";
@@ -158,7 +157,7 @@ async function iniciarMenu(datos) {
       }
     }
   } catch (error) {
-    // Si se cierra la entrada (Ctrl+C o Ctrl+D) salimos sin error
+
   }
   rl.close();
 }

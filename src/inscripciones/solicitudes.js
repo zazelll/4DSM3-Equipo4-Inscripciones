@@ -1,10 +1,9 @@
 // Maneja solicitudes pendientes y bitácora (POST /solicitudes y GET /solicitudes).
-// Autor: Montoya Garcia Azael Jesus
+// Autor: victoria Barrón Jade Zoé
 
-// Dirección propia (no se reutiliza BASE de servicio.js: en el navegador chocaban los nombres)
 const URL_SOLICITUDES = "https://servicios-proyecto-ed.vercel.app/api/v1/solicitudes";
 
-// El servidor exige el campo "accion" (error 422). Si /docs indica otro valor, cámbialo aquí.
+
 const ACCION_CREAR = "crear";
 
 async function leerSolicitudes(modulo = "inscripciones") {

@@ -1,13 +1,14 @@
 // Punto de entrada del módulo Inscripciones. Ejecutar: node src/inscripciones/index.js
-// Autor: ESCRIBE AQUÍ TU NOMBRE
+// Autor: Montoya Garcia Azael Jesus
+// Autor: Ávila Cruz Ian Alexander
 const { Cola } = require("./Cola");
 const { leerResultados } = require("./servicio");
 const { leerAlumnos } = require("./alumnos");
 const { iniciarMenu } = require("./menu");
 
 async function main() {
-  let mapa = new Map();     // adeudos
-  let alumnos = new Map();  // catálogo de alumnos
+  let mapa = new Map();    
+  let alumnos = new Map();  
 
   try {
     const resultado = await leerResultados();

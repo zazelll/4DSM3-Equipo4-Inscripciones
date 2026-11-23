@@ -1,6 +1,6 @@
 // Consume el servicio alumnos (lo publica el Equipo 5).
-//Solís Arteaga Thamara
-//Victoria Barrón Jade Zoé
+//Autor: Solís Arteaga Thamara
+//Autor: Victoria Barrón Jade Zoé
 
 const URL_ALUMNOS = "https://servicios-proyecto-ed.vercel.app/api/v1/alumnos";
 

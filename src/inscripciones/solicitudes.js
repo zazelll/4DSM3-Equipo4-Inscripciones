@@ -1,5 +1,5 @@
 // Maneja solicitudes pendientes y bitácora (POST /solicitudes y GET /solicitudes).
-// Autor: victoria Barrón Jade Zoé
+// Autor: Victoria Barrón Jade Zoé
 
 const URL_SOLICITUDES = "https://servicios-proyecto-ed.vercel.app/api/v1/solicitudes";
 
@@ -24,7 +24,7 @@ async function leerSolicitudes(modulo = "inscripciones") {
   return raw
     .filter(function (item) {
       const estado = String(item.estado || item.status || "PENDIENTE").toUpperCase();
-      return estado !== "DESHECHA" && estado !== "RECHAZADA" && estado !== "CANCELADA";
+      return estado !== "DESHECHO" && estado !== "DESHECHA" && estado !== "RECHAZADA" && estado !== "CANCELADA";
     })
     .map(function (item) {
       const payload = item.datos || item.payload || item.registro || item;

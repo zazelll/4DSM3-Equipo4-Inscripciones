@@ -1,4 +1,5 @@
 // Lectura de /api/v1/inscritos_practicas en un diccionario (Map) por folio_inscripcion
+//Autor: Victoria Barrón Jade Zoé
 const URL_INSCRITOS = "https://servicios-proyecto-ed.vercel.app/api/v1/inscritos_practicas";
 const FOLIO_BUSCADO = "INS-2526160001-PR-03";
 

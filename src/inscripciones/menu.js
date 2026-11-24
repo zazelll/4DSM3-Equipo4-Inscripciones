@@ -61,12 +61,24 @@ async function atenderSiguiente(rl, cola, mapa) {
   }
 
   try {
-    let adeudos = mapa;
+    let adeudos = mapa instanceof Map ? mapa : new Map();
     try {
       const nuevos = await leerResultados();
-      adeudos = nuevos.mapa;
+      if (nuevos && nuevos.mapa) {
+        adeudos = nuevos.mapa;
+      }
     } catch (error) {
+      console.log("⚠ Aviso: no se pudo actualizar el servicio de adeudos (" + error.message + "). El programa continúa.");
+      if (adeudos.size === 0) {
+        console.log("✘ No hay datos de adeudos para comprobar. El alumno sigue en la cola.");
+        return;
+      }
+    }
 
+    // RN-C06: un alumno con adeudo de material no se inscribe
+    if (tieneAdeudo(adeudos, alumno.matricula)) {
+      console.log("✘ El alumno tiene adeudo de material. No puede inscribirse (RN-C06). El alumno sigue en la cola.");
+      return;
     }
 
     const actuales = await leerInscritos();
@@ -157,7 +169,7 @@ async function iniciarMenu(datos) {
       }
     }
   } catch (error) {
-
+    console.error("✘ Error en el menú (" + error.message + ").");
   }
   rl.close();
 }

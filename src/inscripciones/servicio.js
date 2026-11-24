@@ -1,5 +1,5 @@
 // Consume el servicio resultados_practicas para verificar adeudos de material (RN-C06).
-//Autor: Solís Arteaga Thamara
+// Autor: Solís Arteaga Thamara
 
 const BASE = "https://servicios-proyecto-ed.vercel.app/api/v1";
 

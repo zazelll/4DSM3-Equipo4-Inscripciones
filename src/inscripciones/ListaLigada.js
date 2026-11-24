@@ -1,6 +1,6 @@
-// Autor: Montoya Garcia Azael Jesus
+// Autor: Montoya García Azael Jesús
 // Autor: Ávila Cruz Ian Alexander
-// autores: Solís Arteaga Thamara
+// Autor: Solís Arteaga Thamara
 
 class NodoLista {
   constructor(valor, siguiente = null) {
@@ -91,14 +91,26 @@ function evaluarInscripcionEnTaller({
   matricula,
   practicaId
 }) {
+  const mat = String(matricula || "").trim();
+  const tallerId = String(practicaId || "").trim();
   const listasPorTaller = construirListasPorTaller(practicasIds, registrosCombinados);
-  const listaTaller = listasPorTaller.get(practicaId);
+  const listaTaller = listasPorTaller.get(tallerId);
 
   if (!listaTaller) {
-    return { ok: false, mensaje: "Taller/práctica no encontrada.", listasPorTaller, listaTaller: null };
+    return {
+      ok: false,
+      mensaje: "Taller/práctica no encontrada.",
+      listasPorTaller,
+      listaTaller: null
+    };
   }
 
-  if (typeof tieneAdeudoFn === "function" && tieneAdeudoFn(mapaAdeudos, matricula)) {
+  const bloqueadoPorAdeudo =
+    typeof tieneAdeudoFn === "function"
+      ? Boolean(tieneAdeudoFn(mapaAdeudos, mat))
+      : false;
+
+  if (bloqueadoPorAdeudo) {
     return {
       ok: false,
       mensaje: "El alumno tiene adeudo de material. No puede inscribirse (RN-C06).",
@@ -107,7 +119,7 @@ function evaluarInscripcionEnTaller({
     };
   }
 
-  if (listaTaller.existeMatricula(matricula)) {
+  if (listaTaller.existeMatricula(mat)) {
     return {
       ok: false,
       mensaje: "El alumno ya está inscrito en este taller (RN-C05).",

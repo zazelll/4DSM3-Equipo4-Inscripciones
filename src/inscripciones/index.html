@@ -294,7 +294,16 @@
           adeudos = nuevos.mapa;
           mapaAdeudos = nuevos.mapa;
         } catch (e) {
-          // si no se puede leer, se usa la lista que ya teníamos
+          if (adeudos.size === 0) {
+            mostrarMensaje("Error: No hay datos de adeudos para comprobar (" + e.message + "). El alumno sigue en la cola.", true);
+            return;
+          }
+        }
+
+        // RN-C06: un alumno con adeudo de material no se inscribe
+        if (tieneAdeudo(adeudos, primero.matricula)) {
+          mostrarMensaje("Error: El alumno tiene adeudo de material. No puede inscribirse (RN-C06). El alumno sigue en la cola.", true);
+          return;
         }
 
         const actuales = await leerInscritos();

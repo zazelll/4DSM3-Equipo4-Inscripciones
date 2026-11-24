@@ -1,5 +1,5 @@
 // Estructura de datos: COLA hecha con nodos (sin usar push/shift de arreglos).
-//Autor: Ávila Cruz Ian Alexander
+// Autor: Ávila Cruz Ian Alexander
 
 
 class Nodo {

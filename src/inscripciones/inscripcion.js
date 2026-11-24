@@ -1,6 +1,6 @@
 // Arma la inscripción con el formato que pide el servicio inscritos_practicas.
-//Autor: Ávila Cruz Ian Alexander
-//Autor: Montoya García Azael Jesús
+// Autor: Ávila Cruz Ian Alexander
+// Autor: Montoya García Azael Jesús
 const PRACTICAS = {
   "PR-01": { laboratorio: "LAB-PROG",   fecha: "2026-11-17" },
   "PR-02": { laboratorio: "LAB-ELEC",   fecha: "2026-11-18" },

@@ -1,5 +1,5 @@
 // Reglas de negocio de la ventanilla.
-//Autor: Victoria Barrón Jade Zoé
+// Autor: Victoria Barrón Jade Zoé
 
 const CUPO_PRACTICA = 25; 
 
@@ -22,11 +22,28 @@ function estaEnCola(cola, m) {
 }
 
 function tieneAdeudo(mapa, m) {
-  const registro = mapa.get(String(m).trim());
-  if (registro === undefined) {
+  const mat = String(m || "").trim();
+  if (!mat) {
     return false;
   }
-  return registro.adeudo_material === "S";
+
+  if (mapa && typeof mapa.get === "function") {
+    const registro = mapa.get(mat);
+    if (!registro) {
+      return false;
+    }
+    return registro.adeudo_material === "S" || registro.adeudo_material === true;
+  }
+
+  if (mapa && typeof mapa === "object" && Object.prototype.hasOwnProperty.call(mapa, mat)) {
+    const registro = mapa[mat];
+    if (!registro) {
+      return false;
+    }
+    return registro.adeudo_material === "S" || registro.adeudo_material === true;
+  }
+
+  return false;
 }
 
 function validarTurno(cola, mapa, matricula) {
